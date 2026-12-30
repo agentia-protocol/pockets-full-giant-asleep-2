@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html><head><meta charset='utf-8'><title>Pockets Full, Giant Asleep</title>
+<style>body{background:#111;margin:0;height:100vh;display:flex;align-items:center;justify-content:center}canvas{width:640px;height:480px;image-rendering:pixelated;border:4px solid #333}</style>
+</head><body>
+<canvas id='c' width='320' height='240'></canvas>
+<script>
+// Pockets Full, Giant Asleep. Part 1: the room, the giant, the loot.
+// Pip note: the giant is asleep. Mostly. Shh.
+var cv=document.getElementById('c');
+var g=cv.getContext('2d');
+g.imageSmoothingEnabled=false;
+var PAL={k:'#000',w:'#e6e6e6',g:'#4a4',d:'#253',p:'#e9a',s:'#c96',y:'#fd3',b:'#742',e:'#335',h:'#3a3'};
+// the giant, 17 rows, drawn at scale 6
+var GIANT=[
+'....kkkkkkkk....',
+'..kppppppppppk..',
+'.kppppppppppppk.',
+'.kpkkppppppkkpk.',
+'.kppppppppppppk.',
+'.kppwwwwwwwwppk.',
+'..kwwwwwwwwwwk..',
+'..kwwwwwwwwwwk..',
+'...kwwwwwwwwk...',
+'...kggggggggk...',
+'..kggggggggggk..',
+'.kgggggggggggk.',
+'.kggggggggggggk',
+'kkyyyyyyyyyyyykk',
+'.kbbbbbbbbbbbbk.',
+'.kbbkk....kkbbk.',
+'.kkkk......kkkk.'
+];
+var SACK=['..kkkk..','.kbbbbk.','kbbbbbbk','kbbbbbbk','kbbbbbbk','.kbbbbk.'];
+var COIN=['.yy.','yyyy','yyyy','.yy.'];
+// the rogue, waiting at the door
+var ROGUE=['..hhhh..','.hhhhhh.','..ssss..','..sksk..','..ssss..','.eeeeee.','.eeeeee.','..e..e..'];
+
+function draw(rows,x,y,sc){
+  for(var j=0;j<rows.length;j++){
+    for(var i=0;i<rows[j].length;i++){
+      var c=PAL[rows[j][i]];
+      if(c){g.fillStyle=c;g.fillRect(x+i*sc,y+j*sc,sc,sc);}
+    }
+  }
+}
+
+function label(t,x,y,col){
+  g.fillStyle=col;
+  g.font='8px monospace';
+  g.fillText(t,x,y);
+}
+
+function room(){
+  g.fillStyle='#2a2430';
+  g.fillRect(0,0,320,240);
+  // back wall of bricks
+  for(var r=0;r<12;r++){
+    for(var c=0;c<21;c++){
+      g.fillStyle=(r+c)%2?'#3b3345':'#332b3c';
+      g.fillRect(c*16+((r%2)?8:0)-8,r*10,15,9);
+    }
+  }
+  // floor
+  g.fillStyle='#55505c';
+  g.fillRect(0,190,320,50);
+  g.fillStyle='#463f4d';
+  for(var i=0;i<320;i+=20){g.fillRect(i,190,1,50);}
+  // exit door
+  g.fillStyle='#120a06';
+  g.fillRect(4,130,36,60);
+  g.fillStyle='#6b4a2a';
+  g.fillRect(2,128,40,3);
+  g.fillRect(2,128,4,64);
+  g.fillRect(38,128,4,64);
+  label('EXIT',8,124,'#ffb');
+}
+
+function scene(t){
+  // the giant breathes: chest lifts every so often
+  var rise=Math.sin(t/900)>0?0:1;
+  // loot scattered by his side
+  draw(SACK,118,176,3);
+  draw(COIN,148,196,2);
+  draw(COIN,160,202,2);
+  draw(COIN,140,204,2);
+  draw(COIN,172,198,2);
+  // the giant
+  draw(GIANT,186,96+rise,6);
+  // the snores, drifting up one at a time
+  var z=(t/1600)%1;
+  g.globalAlpha=1-z;
+  label('Z',256+z*10,90-z*22,'#cdf');
+  g.globalAlpha=1;
+  // the rogue at the door
+  draw(ROGUE,20,158,4);
+  // title bar
+  g.fillStyle='#000';
+  g.fillRect(0,0,320,12);
+  label('POCKETS FULL, GIANT ASLEEP',4,9,'#ffe');
+}
+
+function frame(t){
+  room();
+  scene(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
