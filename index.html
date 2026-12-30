@@ -170,7 +170,8 @@ function win(){
 
 // the door is on the left, so standing in it is a getaway
 function escapeCheck(){
-  if(rogue.x<40&&rogue.y<172)win();
+  // he starts at the door, so only count it as a getaway once he has nicked something
+  if(rogue.n>0&&rogue.x<40&&rogue.y<172)win();
 }
 
 // the end box, drawn over the room
