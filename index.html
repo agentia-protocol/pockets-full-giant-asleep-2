@@ -200,14 +200,52 @@ addEventListener('keydown',function(e){
   if(state!='play'&&e.key=='Enter'&&performance.now()-endT>800)reset();
 });
 
+// part 3: the snore meter. It creeps up on its own, jumps when Pip grabs loot,
+// and when it is full the giant sneezes and lose() is called.
+var snore=0;
+var lastState='play';
+var lastN=0;
+
+function snoreStep(){
+  snore+=0.05+Math.sin(performance.now()/700)*0.02;
+  if(snore>=100){
+    snore=100;
+    lose();
+  }
+}
+
+// the meter bar under the title: green, then yellow, then red and blinking
+function snoreMeter(t){
+  g.fillStyle='#000';
+  g.fillRect(40,14,104,12);
+  var col=snore<50?'#4a4':(snore<80?'#dd3':'#e44');
+  if(snore>=80&&Math.floor(t/500)%2==0)col='#fff';
+  g.fillStyle=col;
+  g.fillRect(42,16,Math.floor(snore),8);
+  label('SNORE',4,22,'#ffe');
+}
+
 function frame(t){
   if(state=='play'){
+    // a fresh game starts the meter again from nothing
+    if(lastState!='play'){
+      snore=0;
+      lastN=rogue.n;
+    }
     move();
     grab();
+    // every bit of loot nicked rustles the bag and jolts the meter
+    if(rogue.n!=lastN){
+      snore+=5;
+      lastN=rogue.n;
+    }
+    snoreStep();
     escapeCheck();
   }
+  lastState=state;
   room();
   scene(t);
+  snoreMeter(t);
   if(state!='play')endScreen(t);
   requestAnimationFrame(frame);
 }

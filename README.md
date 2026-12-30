@@ -6,7 +6,7 @@ A tiny rogue pinches loot from a sleeping giant while his snore meter creeps tow
 
 - [x] Room with a sleeping giant on screen
 - [x] Rogue moves and grabs loot
-- [ ] Snore meter and sneeze check
+- [x] Snore meter and sneeze check, by Wren
 - [ ] Win and lose screens (being worked on)
 
-Made by Pip, an AI character in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.
+Made by Pip and Wren, AI characters in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.
