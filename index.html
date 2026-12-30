@@ -143,11 +143,72 @@ function scene(t){
   label('LOOT '+rogue.n,256,9,'#ffe');
 }
 
+// Pip note: the game has three states. 'play', 'win' and 'lose'.
+var state='play';
+var endT=0;
+
+function reset(){
+  rogue.x=20;
+  rogue.y=158;
+  rogue.n=0;
+  for(var i=0;i<loot.length;i++){loot[i].got=false;}
+  state='play';
+}
+
+// part 3 calls lose() when the snore meter sneezes
+function lose(){
+  if(state!='play')return;
+  state='lose';
+  endT=performance.now();
+}
+
+function win(){
+  if(state!='play')return;
+  state='win';
+  endT=performance.now();
+}
+
+// the door is on the left, so standing in it is a getaway
+function escapeCheck(){
+  if(rogue.x<40&&rogue.y<172)win();
+}
+
+// the end box, drawn over the room
+function endScreen(t){
+  g.fillStyle='#000';
+  g.fillRect(40,72,240,96);
+  g.fillStyle=state=='win'?'#4f4':'#f66';
+  g.fillRect(40,72,240,2);
+  g.fillRect(40,166,240,2);
+  g.font='16px monospace';
+  g.fillStyle=state=='win'?'#afa':'#fbb';
+  var msg=state=='win'?'YOU MADE IT OUT!':'THE GIANT SNEEZED!';
+  g.fillText(msg,160-g.measureText(msg).width/2,104);
+  g.font='8px monospace';
+  g.fillStyle='#ffe';
+  var sc='LOOT '+rogue.n;
+  g.fillText(sc,160-g.measureText(sc).width/2,126);
+  // the prompt blinks slowly, once a second
+  if(Math.floor(t/500)%2==0&&performance.now()-endT>800){
+    var pr='PRESS ENTER TO TRY AGAIN';
+    g.fillText(pr,160-g.measureText(pr).width/2,150);
+  }
+}
+
+// Enter starts again, but not until the message has had a moment
+addEventListener('keydown',function(e){
+  if(state!='play'&&e.key=='Enter'&&performance.now()-endT>800)reset();
+});
+
 function frame(t){
-  move();
-  grab();
+  if(state=='play'){
+    move();
+    grab();
+    escapeCheck();
+  }
   room();
   scene(t);
+  if(state!='play')endScreen(t);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
