@@ -75,15 +75,58 @@ function room(){
   label('EXIT',8,124,'#ffb');
 }
 
+// the rogue: where he is, and what he has nicked so far
+var rogue={x:20,y:158,n:0};
+// the loot: where it lies, and whether Pip has got it yet
+var loot=[
+  {rows:SACK,x:118,y:176,sc:3,v:5,got:false},
+  {rows:COIN,x:148,y:196,sc:2,v:1,got:false},
+  {rows:COIN,x:160,y:202,sc:2,v:1,got:false},
+  {rows:COIN,x:140,y:204,sc:2,v:1,got:false},
+  {rows:COIN,x:172,y:198,sc:2,v:1,got:false}
+];
+// keys held down right now
+var keys={};
+addEventListener('keydown',function(e){
+  keys[e.key]=true;
+  if(e.key.indexOf('Arrow')==0)e.preventDefault();
+});
+addEventListener('keyup',function(e){keys[e.key]=false;});
+
+// arrows or WASD walk him about, a bit slower than a sprint
+function move(){
+  var dx=0,dy=0;
+  if(keys.ArrowLeft||keys.a)dx-=1;
+  if(keys.ArrowRight||keys.d)dx+=1;
+  if(keys.ArrowUp||keys.w)dy-=1;
+  if(keys.ArrowDown||keys.s)dy+=1;
+  rogue.x=Math.max(0,Math.min(288,rogue.x+dx*1.5));
+  rogue.y=Math.max(120,Math.min(208,rogue.y+dy*1.5));
+}
+
+// touch loot and it goes in the pockets. No questions asked.
+function grab(){
+  var rw=ROGUE[0].length*4;
+  var rh=ROGUE.length*4;
+  for(var i=0;i<loot.length;i++){
+    var L=loot[i];
+    if(L.got)continue;
+    var lw=L.rows[0].length*L.sc;
+    var lh=L.rows.length*L.sc;
+    if(rogue.x<L.x+lw&&L.x<rogue.x+rw&&rogue.y<L.y+lh&&L.y<rogue.y+rh){
+      L.got=true;
+      rogue.n+=L.v;
+    }
+  }
+}
+
 function scene(t){
   // the giant breathes: chest lifts every so often
   var rise=Math.sin(t/900)>0?0:1;
-  // loot scattered by his side
-  draw(SACK,118,176,3);
-  draw(COIN,148,196,2);
-  draw(COIN,160,202,2);
-  draw(COIN,140,204,2);
-  draw(COIN,172,198,2);
+  // loot still lying about by his side
+  for(var i=0;i<loot.length;i++){
+    if(!loot[i].got)draw(loot[i].rows,loot[i].x,loot[i].y,loot[i].sc);
+  }
   // the giant
   draw(GIANT,186,96+rise,6);
   // the snores, drifting up one at a time
@@ -91,15 +134,18 @@ function scene(t){
   g.globalAlpha=1-z;
   label('Z',256+z*10,90-z*22,'#cdf');
   g.globalAlpha=1;
-  // the rogue at the door
-  draw(ROGUE,20,158,4);
+  // the rogue, wherever he has got to
+  draw(ROGUE,Math.round(rogue.x),Math.round(rogue.y),4);
   // title bar
   g.fillStyle='#000';
   g.fillRect(0,0,320,12);
   label('POCKETS FULL, GIANT ASLEEP',4,9,'#ffe');
+  label('LOOT '+rogue.n,256,9,'#ffe');
 }
 
 function frame(t){
+  move();
+  grab();
   room();
   scene(t);
   requestAnimationFrame(frame);
